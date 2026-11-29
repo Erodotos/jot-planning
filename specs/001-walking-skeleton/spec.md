@@ -130,8 +130,8 @@ command, open the app in a browser, and complete Stories 1–3.
 
 ### Edge Cases
 
-- Sign-up with an invalid email format or a password shorter than the minimum is refused with a
-  field-level message.
+- Sign-up with an invalid email format, or a password shorter than 8 or longer than 256
+  characters, is refused with a field-level message.
 - Emails are compared case-insensitively and with surrounding spaces trimmed.
 - A note saved with an empty title is shown as "Untitled"; an entirely empty note (no title, no
   body) cannot be saved.

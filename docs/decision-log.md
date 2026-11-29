@@ -10,3 +10,5 @@ Small, easy-to-reverse choices. One line each. Anything bigger is an ADR.
 | 2026-11-29 | `PUT /notes/{id}` requires `version` from slice 1, unchecked until slice 3 | no breaking change when 409 arrives | openapi.yaml |
 | 2026-11-29 | No browser e2e tests in slice 1 CI | API integration + web component tests cover the spec | jot-web |
 | 2026-11-29 | `kit.yml` profile stays `generic` | no profile-specific need yet | kit.yml |
+| 2026-11-29 | Code repos pin the contract with a `CONTRACT_REF` file (planning-repo SHA) | contract edits don't turn every open PR red; bumps are deliberate | jot-api, jot-web |
+| 2026-11-29 | `APP_ORIGINS` is a list (Compose `:8080` and Vite dev `:5173`) | dev server forwards its own Origin | jot-api |
