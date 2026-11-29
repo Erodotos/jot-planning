@@ -57,8 +57,11 @@ When a requirement is unclear or a real decision appears, the agent MUST label t
 
 ### X. Stack and Style
 
-TODO(STACK_AND_STYLE): language, framework, formatting and lint rules for each code repo.
-Filled in the plan step from the accepted stack ADR; CI MUST enforce the formatter and linter.
+Stacks are set by ADRs 0002 and 0003. CI MUST fail on any formatter or linter finding.
+- `jot-api`: Python 3.12; `ruff format --check`, `ruff check` and `mypy` clean; dependencies
+  managed with uv; schema changes only through Alembic migrations.
+- `jot-web`: TypeScript strict; Prettier, ESLint and `tsc --noEmit` clean; API types are
+  generated from `docs/openapi.yaml`, never written by hand.
 
 ## Development Workflow
 
@@ -74,4 +77,4 @@ version. Versioning: MAJOR removes or redefines a rule; MINOR adds a rule or mat
 one; PATCH clarifies wording. Every PR review checks the rules above; a violation blocks merge
 until fixed or the constitution is amended.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29

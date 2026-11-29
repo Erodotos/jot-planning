@@ -1,20 +1,40 @@
 # Architecture
 
-Written in the plan step. Keep it to what a new agent needs to work safely.
+Written in the plan step (slice 1, accepted 2026-11-29). Keep it to what a new agent needs to
+work safely.
 
 ## Components
-What the parts are, which repo each lives in, and what each owns.
+| Component | Repo | Owns |
+|---|---|---|
+| API | `jot-api` (Python 3.12, FastAPI) | all business rules, auth, permissions, the database schema and migrations, the Compose file |
+| Web app | `jot-web` (React + Vite, TypeScript) | UI, Markdown rendering and sanitising, the nginx config that serves the SPA and proxies `/api` |
+| Database | Postgres 16 container | data; only the API connects to it |
 
 ## How they talk
-Diagram (Mermaid) and the contract each connection uses. Details in `api-contract.md`.
+Browser → nginx (one origin) → static SPA, or `/api/*` proxied to the API. The only contract is
+[`openapi.yaml`](openapi.yaml) (summary in `api-contract.md`).
 
 ```mermaid
 flowchart LR
-  A[Component] -->|contract| B[Component]
+  B[Browser] -->|HTTPS, one origin| N[nginx in jot-web image]
+  N -->|static files| S[SPA bundle]
+  N -->|/api/* JSON + session cookie| A[jot-api FastAPI]
+  A -->|SQLAlchemy / asyncpg| P[(Postgres 16)]
 ```
 
+Rules: the SPA never talks to the database or to anything but `/api`. The API never renders
+HTML. Markdown is stored raw and rendered only in the SPA (ADR 0006).
+
 ## Data
-Main entities, where they are stored, who may write them.
+`users`, `sessions`, `notes` in Postgres, written only by `jot-api`; details in
+`specs/001-walking-skeleton/data-model.md`. Session tokens are stored hashed. Later slices add
+shares, versions, notebooks, tags and a search index to the same database.
 
 ## Running and shipping
-How each part runs locally, how it is tested in CI, how it ships.
+- **Local**: clone `jot-api` and `jot-web` side by side, then `docker compose up` in `jot-api`.
+  The API container runs `alembic upgrade head` before starting. App at `http://localhost:8080`.
+- **Dev loops**: `make run` in each repo (uvicorn with reload; Vite dev server proxying `/api`).
+- **CI** (`make install lint test` in each repo): `jot-api` runs pytest integration tests against
+  a Postgres service container and checks its generated OpenAPI matches `docs/openapi.yaml`;
+  `jot-web` runs ESLint, `tsc` and Vitest, with types generated from `docs/openapi.yaml`.
+- **Shipping**: not decided; slice 1 is local-only.

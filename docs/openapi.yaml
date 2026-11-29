@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: jot API
+  version: "1.0.0"
+  description: >
+    Contract between jot-web and jot-api. Only the planner changes it, with the owner's
+    approval. Summary and change log: docs/api-contract.md.
+servers:
+  - url: /api
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: jot_session
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [validation_failed, email_taken, invalid_credentials, unauthenticated,
+                     not_found, forbidden_origin]
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+              description: Field name → message, for validation_failed.
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 256 }
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+    NoteSummary:
+      type: object
+      required: [id, title, version, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string, maxLength: 200 }
+        version: { type: integer, minimum: 1 }
+        updated_at: { type: string, format: date-time }
+    Note:
+      allOf:
+        - $ref: "#/components/schemas/NoteSummary"
+        - type: object
+          required: [body, created_at]
+          properties:
+            body: { type: string, maxLength: 100000, description: Raw Markdown. }
+            created_at: { type: string, format: date-time }
+    NoteCreate:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string, maxLength: 200 }
+        body: { type: string, maxLength: 100000 }
+    NoteUpdate:
+      allOf:
+        - $ref: "#/components/schemas/NoteCreate"
+        - type: object
+          required: [version]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+              description: Version the edit was based on. Not checked until slice 3 (then 409).
+  responses:
+    Unauthenticated:
+      description: No valid session.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Note does not exist or is not visible to this user.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Invalid:
+      description: Request body failed validation.
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  parameters:
+    NoteId:
+      name: id
+      in: path
+      required: true
+      description: Any string; ids that are not a visible note's UUID return 404.
+      schema: { type: string }
+security:
+  - session: []
+paths:
+  /auth/signup:
+    post:
+      summary: Create an account and sign in.
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Credentials" } } }
+      responses:
+        "201":
+          description: Created. Sets the jot_session cookie.
+          content: { application/json: { schema: { $ref: "#/components/schemas/User" } } }
+        "409":
+          description: email_taken.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/login:
+    post:
+      summary: Sign in.
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/Credentials" } } }
+      responses:
+        "200":
+          description: Signed in. Sets the jot_session cookie.
+          content: { application/json: { schema: { $ref: "#/components/schemas/User" } } }
+        "401":
+          description: invalid_credentials (same for unknown email and wrong password).
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /auth/logout:
+    post:
+      summary: Revoke the current session only. Clears the cookie.
+      responses:
+        "204": { description: Logged out. }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /me:
+    get:
+      summary: The signed-in user.
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/User" } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+  /notes:
+    get:
+      summary: The caller's own notes, newest edit first. No paging in slice 1.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/NoteSummary" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+    post:
+      summary: Create a note owned by the caller (version 1).
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NoteCreate" } } }
+      responses:
+        "201":
+          description: Created
+          content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /notes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/NoteId"
+    get:
+      summary: One of the caller's notes.
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      summary: Save title and body; version becomes stored version + 1.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NoteUpdate" } } }
+      responses:
+        "200":
+          description: Saved
+          content: { application/json: { schema: { $ref: "#/components/schemas/Note" } } }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
