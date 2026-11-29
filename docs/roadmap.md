@@ -14,7 +14,7 @@ Written by the planner from `product.md`, approved by the owner.
 | F7 | Organising | Notebooks (flat), per-user tags created on first use, pinned, archived, filter, sort, cursor pagination | 6 | approved | |
 | F8 | Search | Full-text search over own and shared notes, ranked, highlighted snippet, combines with tag and notebook filters | 7 | approved | |
 | F9 | Trash | Delete to trash, restore within 30 days, background purge job | 8 | approved | |
-| F10 | Account safety | Password reset (time-limited single-use token, logged in dev), login rate limit per IP and per email | 9 | approved | |
+| F10 | Account safety | Password reset (time-limited single-use token, logged in dev), login rate limit per IP and per email, "log out everywhere", review sign-up email enumeration | 9 | approved | |
 
 Out of scope (stretch goals): character-level co-editing (CRDTs), attachments, mobile apps,
 OAuth, end-to-end encryption.
