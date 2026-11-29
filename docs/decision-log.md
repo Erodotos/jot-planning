@@ -12,3 +12,4 @@ Small, easy-to-reverse choices. One line each. Anything bigger is an ADR.
 | 2026-11-29 | `kit.yml` profile stays `generic` | no profile-specific need yet | kit.yml |
 | 2026-11-29 | Code repos pin the contract with a `CONTRACT_REF` file (planning-repo SHA) | contract edits don't turn every open PR red; bumps are deliberate | jot-api, jot-web |
 | 2026-11-29 | `APP_ORIGINS` is a list (Compose `:8080` and Vite dev `:5173`) | dev server forwards its own Origin | jot-api |
+| 2026-11-29 | jot-web pins openapi-typescript 7.13.0 and overrides its TypeScript ^5 peer to the repo's TypeScript 6 | generator works on TS 6 and output matches; revisit when it declares TS 6 support | jot-web package.json (PR #11) |
