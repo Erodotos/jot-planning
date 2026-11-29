@@ -6,8 +6,8 @@ work safely.
 ## Components
 | Component | Repo | Owns |
 |---|---|---|
-| API | `jot-api` (Python 3.12, FastAPI) | all business rules, auth, permissions, the database schema and migrations, the Compose file |
-| Web app | `jot-web` (React + Vite, TypeScript) | UI, Markdown rendering and sanitising, the nginx config that serves the SPA and proxies `/api` |
+| API | [`jot-api`](https://github.com/Erodotos/jot-api) (Python 3.12, FastAPI) | all business rules, auth, permissions, the database schema and migrations, the Compose file |
+| Web app | [`jot-web`](https://github.com/Erodotos/jot-web) (React + Vite, TypeScript) | UI, Markdown rendering and sanitising, the nginx config that serves the SPA and proxies `/api` |
 | Database | Postgres 16 container | data; only the API connects to it |
 
 ## How they talk

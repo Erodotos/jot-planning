@@ -8,7 +8,8 @@ kit_version: 0.1.0
 profile: generic               # set in the plan step (ADR)
 
 repos:                         # code repos, one per line as owner/name
-  # - Erodotos/jot-api
+  - Erodotos/jot-api
+  - Erodotos/jot-web
 
 agents:
   parallel_cap: 3              # most dev workers running at once
