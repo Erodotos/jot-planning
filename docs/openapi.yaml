@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: jot API
-  version: "1.0.0"
+  version: "1.1.0"
   description: >
     Contract between jot-web and jot-api. Only the planner changes it, with the owner's
     approval. Summary and change log: docs/api-contract.md.
@@ -25,7 +25,7 @@ components:
             code:
               type: string
               enum: [validation_failed, email_taken, invalid_credentials, unauthenticated,
-                     not_found, forbidden_origin]
+                     not_found, forbidden_origin, internal_error]
             message: { type: string }
             fields:
               type: object

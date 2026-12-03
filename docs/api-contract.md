@@ -4,16 +4,18 @@ The single agreement between components. Only the planner changes it, with the o
 Source of truth: [`openapi.yaml`](openapi.yaml). This page is the summary.
 
 ## Version
-1.0.0 (slice 1, accepted 2026-11-29)
+1.1.0 (slice 1; 1.0.0 accepted 2026-11-29)
 
 ## Rules for every endpoint
 - Base path `/api`, JSON in and out, UTF-8. Times are ISO 8601 UTC.
 - Auth: `jot_session` cookie (HttpOnly, SameSite=Lax, Secure outside local dev). Every endpoint
   except signup and login returns `401 unauthenticated` without a valid session.
-- State-changing requests (`POST`, `PUT`) must have `Content-Type: application/json` and an
-  `Origin` equal to the app origin, else `403 forbidden_origin`.
+- State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) must have
+  `Content-Type: application/json` (send `{}` when there is no body) and an `Origin` that exactly
+  matches an entry in `APP_ORIGINS`, else `403 forbidden_origin` (ADR 0005).
 - A note the caller cannot see, a missing note and a malformed id all return `404 not_found`.
-- Errors: `{"error": {"code", "message", "fields"?}}`.
+- Errors: `{"error": {"code", "message", "fields"?}}`. An unexpected server failure returns
+  `500 internal_error` on any endpoint, with no internal details.
 
 ## Endpoints / interfaces
 | Name | Request | Response | Errors | Used by |
@@ -34,3 +36,4 @@ Source of truth: [`openapi.yaml`](openapi.yaml). This page is the summary.
 | Date | Change | ADR |
 |---|---|---|
 | 2026-11-29 | 1.0.0: auth and own-notes endpoints for slice 1 | 0001, 0005, 0006 |
+| 2026-12-03 | 1.1.0: add `internal_error` (500) to `Error.code`; Origin rule worded as in ADR 0005 | 0005 |
