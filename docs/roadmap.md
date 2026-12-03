@@ -5,8 +5,8 @@ Written by the planner from `product.md`, approved by the owner.
 ## Features
 | # | Feature | What it covers | Slice | Status | Spec |
 |---|---|---|---|---|---|
-| F1 | Accounts and sessions | Sign up, log in, log out (server-side revoke), HTTP-only session cookie, every route behind a session | 1 | approved | |
-| F2 | Notes | Create, list, view and edit your own notes: title, Markdown body, live preview, sanitised HTML | 1 | approved | |
+| F1 | Accounts and sessions | Sign up, log in, log out (server-side revoke), HTTP-only session cookie, every route behind a session | 1 | done | [001](../specs/001-walking-skeleton/spec.md) |
+| F2 | Notes | Create, list, view and edit your own notes: title, Markdown body, live preview, sanitised HTML | 1 | done | [001](../specs/001-walking-skeleton/spec.md) |
 | F3 | Sharing and permissions | Share by email as viewer or editor, change or revoke, editor limits, `404` instead of `403`, revocable public link | 2 | approved | |
 | F4 | Edit conflicts | Version number on every note, stale save rejected with `409` plus latest text, UI to choose | 3 | approved | |
 | F5 | Live updates and presence | Open note updates when someone else saves (WebSocket or SSE), list shows who is viewing | 4 | approved | |
@@ -24,7 +24,7 @@ A slice is the thinnest end-to-end path through a feature: every layer it touche
 
 | Slice | Goal | Status |
 |---|---|---|
-| 1 | **Walking skeleton.** A user signs up, logs in, writes a note with a live preview, sees it in their list, edits it, logs out. Runs with one `docker compose up`, migrations run on start, CI runs API integration tests. | approved |
+| 1 | **Walking skeleton.** A user signs up, logs in, writes a note with a live preview, sees it in their list, edits it, logs out. Runs with one `docker compose up`, migrations run on start, CI runs API integration tests. | done 2026-12-03 |
 | 2 | Two users share a note as viewer or editor; every permission rule has an integration test; no-access returns `404`. | approved |
 | 3 | Two editors save the same note; the stale save gets `409` with the latest text and the UI lets the user choose. | approved |
 | 4 | An open note updates live when another user saves it; the list shows who else is viewing. | approved |

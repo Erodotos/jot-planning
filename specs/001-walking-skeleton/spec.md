@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft
+**Status**: Done (2026-12-03)
 
 **Input**: User description: "Slice 1 walking skeleton (features F1 Accounts and sessions + F2
 Notes), as defined in docs/roadmap.md: sign up, log in, write a Markdown note with live preview
